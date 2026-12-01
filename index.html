@@ -1,57 +1,332 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>موردك | Mawaredak</title>
+
 <style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 body {
- margin: 0;
- font-family: Tahoma, Arial, sans-serif;
- background: #f4f7f9;
- color: #102b46;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #f5f7fa;
+  color: #172b45;
 }
+
 header {
- background: #102b46;
- color: white;
- padding: 25px 15px;
+  background: #102b46;
+  color: white;
+  padding: 18px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
 }
+
 .logo {
- font-size: 30px;
- font-weight: bold;
+  font-size: 27px;
+  font-weight: bold;
 }
+
 .logo span {
- color: #36c58b;
+  color: #24c58a;
 }
-header p {
- font-size: 13px;
+
+nav {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
 }
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.login {
+  background: #20b982;
+  color: white;
+  border: 0;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.hero {
+  background: linear-gradient(120deg,#102b46,#185477);
+  color: white;
+  padding: 65px 7%;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 34px;
+  margin-bottom: 18px;
+}
+
+.hero h1 span {
+  color: #32d49a;
+}
+
+.hero p {
+  font-size: 17px;
+  line-height: 1.9;
+  color: #e0eaf1;
+}
+
 .search {
- display: flex;
- background: white;
- border-radius: 8px;
- overflow: hidden;
+  max-width: 600px;
+  margin: 28px auto 0;
+  display: flex;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 5px;
 }
+
 .search input {
- flex: 1;
- padding: 13px;
- border: none;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 14px;
+  font-size: 15px;
 }
+
 .search button {
- background: #27ae79;
- color: white;
- border: none;
- padding: 12px;
+  background: #20b982;
+  border: 0;
+  color: white;
+  padding: 12px 22px;
+  border-radius: 7px;
+  font-weight: bold;
+}
+
+.container {
+  padding: 40px 6%;
+}
+
+.section-title {
+  font-size: 23px;
+  margin-bottom: 22px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 15px;
+}
+
+.category {
+  background: white;
+  padding: 22px 10px;
+  text-align: center;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #102b4610;
+  font-weight: bold;
+}
+
+.category div {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+  gap: 20px;
+}
+
+.product {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 15px #102b4610;
+}
+
+.product-image {
+  height: 145px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 65px;
+  background: #edf4f5;
+}
+
+.product-info {
+  padding: 17px;
+}
+
+.product-info h3 {
+  margin-bottom: 10px;
+}
+
+.product-info p {
+  color: #718096;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.price {
+  color: #14996d;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.offer {
+  display: inline-block;
+  background: #e4f8ef;
+  color: #13865d;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+footer {
+  background: #102b46;
+  color: white;
+  text-align: center;
+  padding: 30px 15px;
+  line-height: 2;
+}
+
+footer span {
+  color: #32d49a;
+}
+
+@media(max-width:600px) {
+  .hero h1 {
+    font-size: 26px;
+  }
+  nav {
+    width: 100%;
+    justify-content: center;
+  }
+  .login {
+    width: 100%;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">مورد<span>ك</span></div>
- <p>منصة تربط التجار بالموردين والمصانع</p>
- <div class="search">
-  <input placeholder="ابحث عن منتج أو مورد">
-  <button>بحث</button>
- </div>
+  <div class="logo">مورد<span>ك</span></div>
+
+  <nav>
+    <a href="#">الرئيسية</a>
+    <a href="#categories">الأقسام</a>
+    <a href="#products">المنتجات</a>
+    <a href="#offers">العروض</a>
+  </nav>
+
+  <button class="login">تسجيل الدخول</button>
 </header>
+
+<section class="hero">
+  <h1>كل ما يحتاجه متجرك<br>
+  في مكان <span>واحد</span></h1>
+
+  <p>
+    اكتشف الموردين والمصانع والعلامات التجارية،
+    وقارن الأسعار والعروض التجارية بسهولة.
+  </p>
+
+  <div class="search">
+    <input type="text" id="searchInput"
+    placeholder="ابحث عن منتج أو مورد...">
+    <button onclick="searchProducts()">بحث</button>
+  </div>
+</section>
+
+<section class="container" id="categories">
+  <h2 class="section-title">تسوق حسب الأقسام</h2>
+
+  <div class="categories">
+    <div class="category"><div>🥫</div>مواد غذائية</div>
+    <div class="category"><div>🧹</div>مواد تنظيف</div>
+    <div class="category"><div>🧴</div>عناية شخصية</div>
+    <div class="category"><div>📦</div>مستهلكات</div>
+    <div class="category"><div>✨</div>منتجات جديدة</div>
+  </div>
+</section>
+
+<section class="container" id="products">
+  <h2 class="section-title">أحدث المنتجات</h2>
+
+  <div class="products" id="productList">
+
+    <div class="product">
+      <div class="product-image">🥫</div>
+      <div class="product-info">
+        <h3>المنتجات الغذائية</h3>
+        <p>اكتشف المنتجات والموردين</p>
+        <span class="price">اكتشف المزيد</span>
+      </div>
+    </div>
+
+    <div class="product">
+      <div class="product-image">🧴</div>
+      <div class="product-info">
+        <h3>منتجات العناية</h3>
+        <p>تشكيلة متنوعة من المنتجات</p>
+        <span class="price">اكتشف المزيد</span>
+      </div>
+    </div>
+
+    <div class="product">
+      <div class="product-image">🧹</div>
+      <div class="product-info">
+        <h3>مواد التنظيف</h3>
+        <p>منتجات من موردين مختلفين</p>
+        <span class="price">اكتشف المزيد</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="container" id="offers">
+  <h2 class="section-title">العروض التجارية</h2>
+
+  <div class="product">
+    <div class="product-info">
+      <span class="offer">عروض الموردين</span>
+      <h3>اكتشف أفضل العروض والأسعار</h3>
+      <p>قارن بين الموردين واستفد من الفرص التجارية.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h2>مورد<span>ك</span> Mawaredak</h2>
+  <p>منصة تجمع الموردين والتجار في مكان واحد.</p>
+  <p>© 2026 جميع الحقوق محفوظة لموردك</p>
+</footer>
+
+<script>
+function searchProducts() {
+  const value = document.getElementById("searchInput")
+    .value.trim();
+
+  if (!value) {
+    alert("يرجى كتابة اسم المنتج أو المورد");
+    return;
+  }
+
+  alert("سيتم تفعيل البحث المباشر عن: " + value);
+}
+</script>
+
+</body>
+</html>
