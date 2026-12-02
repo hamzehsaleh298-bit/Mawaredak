@@ -316,17 +316,24 @@ footer span {
 
 <script>
 function searchProducts() {
-  const value = document.getElementById("searchInput")
-    .value.trim();
+    const value = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
 
-  if (!value) {
-    alert("يرجى كتابة اسم المنتج أو المورد");
-    return;
-  }
+    const products = document.querySelectorAll("#productList .product");
 
-  alert("سيتم تفعيل البحث المباشر عن: " + value);
+    let found = 0;
+
+    products.forEach(product => {
+        const text = product.textContent.toLowerCase();
+        const match = !value || text.includes(value);
+
+        product.style.display = match ? "" : "none";
+
+        if (match) found++;
+    });
+
+    if (value && found === 0) {
+        alert("لم نجد المنتج المطلوب. يمكنك طلب إضافته إلى موردك.");
+    }
 }
 </script>
-
-</body>
-</html>
