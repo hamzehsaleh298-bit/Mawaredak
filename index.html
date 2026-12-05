@@ -191,6 +191,18 @@ nav a {
   margin-bottom: 10px;
 }
 
+.search-message {
+  display: none;
+  background: #fff;
+  border: 1px solid #e1e8ee;
+  color: #526579;
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 18px;
+  line-height: 1.8;
+  text-align: center;
+}
+
 footer {
   background: #102b46;
   color: white;
@@ -243,8 +255,12 @@ footer span {
   </p>
 
   <div class="search">
-    <input type="text" id="searchInput"
-    placeholder="ابحث عن منتج أو مورد...">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="ابحث عن منتج أو مورد..."
+      onkeydown="if(event.key === 'Enter') searchProducts();"
+    >
     <button onclick="searchProducts()">بحث</button>
   </div>
 </section>
@@ -266,7 +282,7 @@ footer span {
 
   <div class="products" id="productList">
 
-    <div class="product">
+    <div class="product" data-search="مواد غذائية غذائيات غذاء منتجات غذائية بقالة تموين مواد تموينية طعام">
       <div class="product-image">🥫</div>
       <div class="product-info">
         <h3>المنتجات الغذائية</h3>
@@ -275,7 +291,7 @@ footer span {
       </div>
     </div>
 
-    <div class="product">
+    <div class="product" data-search="عناية شخصية منتجات العناية عناية تجميل شامبو صابون بشرة شعر">
       <div class="product-image">🧴</div>
       <div class="product-info">
         <h3>منتجات العناية</h3>
@@ -284,7 +300,7 @@ footer span {
       </div>
     </div>
 
-    <div class="product">
+    <div class="product" data-search="مواد تنظيف مواد التنظيف تنظيف منظفات منظف مساحيق تنظيف صابون معقمات مطهرات جلي غسيل">
       <div class="product-image">🧹</div>
       <div class="product-info">
         <h3>مواد التنظيف</h3>
@@ -294,6 +310,8 @@ footer span {
     </div>
 
   </div>
+
+  <div id="searchMessage" class="search-message" role="status" aria-live="polite"></div>
 </section>
 
 <section class="container" id="offers">
@@ -315,47 +333,82 @@ footer span {
 </footer>
 
 <script>
-
-function searchProducts() {
-    
-
-const normalize = (text) => {
-    return text
-        .toLowerCase()
-        .replace(/[أإآ]/g, "ا")
-       .replace(/ى/g, "ي")
-        .replace(/ة/g, "ه")
-        .replace(/[ًٌٍَُِّْـ]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-};
-
-
-
-    const input = document.getElementById("searchInput");
-    const value = normalize(input.value);
-
-    const products = document.querySelectorAll(
-        "#productList .product"
-    );
-
-    let found = 0;
-
-    products.forEach(product => {
-        const text = normalize(product.textContent);
-        const match = value === "" || text.includes(value);
-
-        product.style.display = match ? "" : "none";
-
-        if (match) found++;
-    });
-
-    if (value !== "" && found === 0) {
-        alert("لم نجد المنتج المطلوب، يمكنك طلب إضافته إلى موردك.");
-    }
+function normalizeArabic(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/[^\u0600-\u06FFa-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
+function searchProducts() {
+  const input = document.getElementById("searchInput");
+  const message = document.getElementById("searchMessage");
+  const products = document.querySelectorAll("#productList .product");
+  const value = normalizeArabic(input.value);
+
+  // البحث الفارغ يعيد إظهار جميع البطاقات.
+  if (value === "") {
+    products.forEach(product => {
+      product.style.display = "";
+    });
+    message.style.display = "none";
+    message.textContent = "";
+    return;
+  }
+
+  const queryWords = value.split(" ").filter(Boolean);
+  let found = 0;
+
+  products.forEach(product => {
+    const searchableText = normalizeArabic(
+      (product.getAttribute("data-search") || "") + " " +
+      product.textContent
+    );
+
+    const match = searchableText.includes(value) ||
+      queryWords.some(word => word.length >= 2 && searchableText.includes(word));
+
+    product.style.display = match ? "" : "none";
+
+    if (match) {
+      found++;
+    }
+  });
+
+  if (found > 0) {
+    message.style.display = "none";
+    message.textContent = "";
+  } else {
+    message.textContent = "لم نجد القسم أو المنتج المطلوب. يمكنك طلب إضافته إلى موردك.";
+    message.style.display = "block";
+  }
+
+  document.getElementById("products").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+// إخفاء رسالة البحث وإعادة البطاقات عند مسح مربع البحث.
+document.getElementById("searchInput").addEventListener("input", function () {
+  if (this.value.trim() === "") {
+    document.querySelectorAll("#productList .product").forEach(product => {
+      product.style.display = "";
+    });
+
+    const message = document.getElementById("searchMessage");
+    message.style.display = "none";
+    message.textContent = "";
+  }
+});
 </script>
+
 </body>
 </html>
+
 
