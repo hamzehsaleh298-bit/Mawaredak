@@ -262,6 +262,7 @@ footer span {
       onkeydown="if(event.key === 'Enter') searchProducts();"
     >
     <button onclick="searchProducts()">بحث</button>
+    <button type="button" id="voiceSearchButton" title="البحث الصوتي" aria-label="البحث الصوتي">🎙️</button>
   </div>
 </section>
 
@@ -282,32 +283,6 @@ footer span {
 
   <div class="products" id="productList">
 
-    <div class="product" data-search="مواد غذائية غذائيات غذاء منتجات غذائية بقالة تموين مواد تموينية طعام">
-      <div class="product-image">🥫</div>
-      <div class="product-info">
-        <h3>المنتجات الغذائية</h3>
-        <p>اكتشف المنتجات والموردين</p>
-        <span class="price">اكتشف المزيد</span>
-      </div>
-    </div>
-
-    <div class="product" data-search="عناية شخصية منتجات العناية عناية تجميل شامبو صابون بشرة شعر">
-      <div class="product-image">🧴</div>
-      <div class="product-info">
-        <h3>منتجات العناية</h3>
-        <p>تشكيلة متنوعة من المنتجات</p>
-        <span class="price">اكتشف المزيد</span>
-      </div>
-    </div>
-
-    <div class="product" data-search="مواد تنظيف مواد التنظيف تنظيف منظفات منظف مساحيق تنظيف صابون معقمات مطهرات جلي غسيل">
-      <div class="product-image">🧹</div>
-      <div class="product-info">
-        <h3>مواد التنظيف</h3>
-        <p>منتجات من موردين مختلفين</p>
-        <span class="price">اكتشف المزيد</span>
-      </div>
-    </div>
 
   </div>
 
@@ -332,7 +307,17 @@ footer span {
   <p>© 2026 جميع الحقوق محفوظة لموردك</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://bvwvotkpxgqqzmxrnvio.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_70th9X5q71mWKMCL0-SdlA_pLMh2jPc"
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+
 function normalizeArabic(text) {
   return String(text || "")
     .toLowerCase()
@@ -344,8 +329,69 @@ function normalizeArabic(text) {
     .replace(/\s+/g, " ")
     .trim();
 }
+async function testSupabaseProducts() {
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("id, name, category, unit, price, active");
 
+  if (error) {
+    console.error("خطأ في جلب المنتجات:", error);
+    return;
+  }
+
+  console.log("منتجات موردك من قاعدة البيانات:", data);
+}
+
+testSupabaseProducts();
+   async function loadProducts() {
+    const list = document.getElementById("productList");
+
+    const { data, error } = await supabaseClient
+        .from("products")
+        .select("id, name, category, unit, price, active")
+        .eq("active", true);
+
+    if (error) {
+        console.error("خطأ تحميل المنتجات:", error);
+        return;
+    }
+
+    list.innerHTML = "";
+
+    data.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "product";
+        card.setAttribute(
+            "data-search",
+            `${item.name || ""} ${item.category || ""}`
+        );
+
+        const image = document.createElement("div");
+        image.className = "product-image";
+        image.textContent = "📦";
+
+        const info = document.createElement("div");
+        info.className = "product-info";
+
+        const name = document.createElement("h3");
+        name.textContent = item.name;
+
+        const category = document.createElement("p");
+        category.textContent = item.category || "";
+
+        const price = document.createElement("span");
+        price.className = "price";
+        price.textContent = `${item.price} د.أ`;
+
+        info.append(name, category, price);
+        card.append(image, info);
+        list.appendChild(card);
+    });
+}
+
+loadProducts();
 function searchProducts() {
+
   const input = document.getElementById("searchInput");
   const message = document.getElementById("searchMessage");
   const products = document.querySelectorAll("#productList .product");
@@ -371,7 +417,7 @@ function searchProducts() {
     );
 
     const match = searchableText.includes(value) ||
-      queryWords.some(word => word.length >= 2 && searchableText.includes(word));
+      queryWords.every(word => word.length >= 2 && searchableText.includes(word));
 
     product.style.display = match ? "" : "none";
 
@@ -406,6 +452,51 @@ document.getElementById("searchInput").addEventListener("input", function () {
     message.textContent = "";
   }
 });
+// البحث الصوتي في موردك
+const voiceButton = document.getElementById("voiceSearchButton");
+
+if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window) {
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "ar-JO";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    let isListening = false;
+
+voiceButton.addEventListener("click", () => {
+    if (isListening) return;
+
+    try {
+        recognition.start();
+        isListening = true;
+    } catch (error) {
+        console.log("البحث الصوتي قيد التشغيل");
+    }
+});
+
+recognition.addEventListener("end", () => {
+    isListening = false;
+});
+      
+    
+
+    recognition.addEventListener("result", (event) => {
+        const input = document.getElementById("searchInput");
+        input.value = event.results[0][0].transcript;
+        searchProducts();
+    });
+
+    recognition.addEventListener("error", () => {
+        alert("تعذر تشغيل البحث الصوتي. تحقق من إذن الميكروفون.");
+    });
+
+} else {
+    voiceButton.disabled = true;
+}
 </script>
 
 </body>
